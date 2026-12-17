@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Agenda &amp; Fluxo</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #eef2ff;
+      --bg-2: #f8fafc;
+      --bg-3: #e0f2fe;
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --gain: #10b981;
+      --expense: #ef4444;
+      --radius-lg: 24px;
+      --radius-xl: 28px;
+      --radius-md: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 10% 10%, var(--bg-1), transparent 45%),
+                  radial-gradient(circle at 90% 20%, var(--bg-3), transparent 45%),
+                  var(--bg-2);
+      color: var(--text);
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
+    }
+
+    .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, input, select, textarea {
+      font-size: 0.92rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 9px 14px;
+      font-weight: 600;
+      background: var(--glass-strong);
+      color: var(--text);
+      transition: transform 0.12s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button.btn-primary { background: var(--primary); color: #fff; border-color: transparent; }
+    button.btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+      border-color: rgba(239, 68, 68, 0.25);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    button.btn-danger-solid {
+      background: var(--expense);
+      color: #fff;
+      border-color: transparent;
+      padding: 8px 18px;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 4px 10px;
+    }
+    .section-title h2 { font-size: 1rem; font-weight: 700; }
+    .section-title span { font-size: 0.78rem; color: var(--muted); }
+
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+
+    .retro-card {
+      flex: 0 0 88%;
+      scroll-snap-align: start;
+      padding: 20px 18px;
+      border-radius: 26px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(219, 234, 254, 0.82) 55%, rgba(209, 250, 229, 0.68));
+      border: 1px solid rgba(37, 99, 235, 0.14);
+    }
+    @media (min-width: 680px) {
+      .retro-card { flex: 0 0 calc(33.333% - 10px); }
+    }
+
+    .retro-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .retro-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .retro-period { font-size: 0.88rem; color: var(--muted); font-weight: 800; }
+    .bar-block { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
+    .bar-track { width: 100%; height: 11px; background: rgba(15, 23, 42, 0.07); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease; }
+    .bar-gain { background: var(--gain); }
+    .bar-expense { background: var(--expense); }
+
+    .profit-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(16, 185, 129, 0.16));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .profit-box span { font-size: 0.84rem; font-weight: 700; }
+    .profit-box strong { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+
+    .year-panel { padding: 18px; margin-top: 14px; }
+    .year-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .months-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .month-btn { text-align: center; padding: 8px 6px; font-size: 0.82rem; }
+    @media (min-width: 640px) {
+      .month-btn { padding: 10px 8px; font-size: 0.92rem; }
+    }
+    .month-btn.active { background: var(--primary); color: #fff; border-color: transparent; }
+
+    .weekdays, .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .weekdays div { font-size: 0.75rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+
+    .day-cell {
+      padding: 9px 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      position: relative;
+    }
+    .day-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .day-cell.selected { background: var(--primary); color: #fff; font-weight: 700; }
+    .day-cell.has-data::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gain);
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .day-cell.selected.has-data::after { background: #fff; }
+
+    .day-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .day-sheet-backdrop.open { display: flex; }
+
+    .day-sheet {
+      width: 100%;
+      max-width: 380px;
+      min-height: 340px;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 20px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .day-sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .agenda-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .form-card { padding: 18px; }
+    .form-card h3 { font-size: 0.98rem; margin-bottom: 12px; font-weight: 700; }
+    .field-group { display: flex; flex-direction: column; gap: 8px; }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .table-card { padding: 18px; margin-top: 8px; }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    .badge-gain {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .badge-expense {
+      color: #b91c1c;
+      background: rgba(239, 68, 68, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .ios-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      z-index: 20;
+      max-width: calc(100vw - 24px);
+    }
+
+    .ios-dock button {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      background: transparent;
+      border: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ios-dock button.active { background: var(--primary-soft); color: var(--primary); }
+    .dock-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Adaptação exclusiva para telas de celular (mantendo o layout de computador intacto) */
+    @media (max-width: 639px) {
+      body {
+        padding-bottom: 112px;
+      }
+
+      .app-shell {
+        padding: 12px 12px 22px;
+      }
+
+      .top-bar {
+        padding: 14px 16px;
+        border-radius: 24px;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+      }
+
+      .brand h1 {
+        font-size: 1.08rem;
+      }
+
+      .brand p {
+        font-size: 0.74rem;
+        line-height: 1.3;
+      }
+
+      .top-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .top-actions button {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        text-align: center;
+      }
+
+      .section-title {
+        margin: 18px 4px 10px;
+      }
+
+      .section-title h2 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+      }
+
+      .retro-card {
+        flex: 0 0 85%;
+        padding: 22px 18px;
+        border-radius: 26px;
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(219, 234, 254, 0.82) 55%, rgba(209, 250, 229, 0.68));
+        border: 1px solid rgba(37, 99, 235, 0.14);
+      }
+
+      .retro-tag {
+        font-size: 0.72rem;
+        padding: 5px 12px;
+      }
+
+      .retro-period {
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      .bar-label {
+        font-size: 0.9rem;
+      }
+
+      .bar-track {
+        height: 12px;
+      }
+
+      .profit-box {
+        margin-top: 14px;
+        padding: 15px 16px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(16, 185, 129, 0.16));
+      }
+
+      .profit-box span {
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .profit-box strong {
+        font-size: 1.28rem;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .year-panel {
+        padding: 16px;
+        border-radius: 26px;
+      }
+
+      .month-btn {
+        padding: 10px 6px;
+        font-size: 0.84rem;
+      }
+
+      .day-cell {
+        padding: 12px 4px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        border-radius: 14px;
+      }
+
+      .form-card,
+      .table-card {
+        padding: 16px;
+        border-radius: 24px;
+      }
+
+      .field-group input,
+      .field-group select,
+      .field-group textarea,
+      .field-group button {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+
+      .ios-dock {
+        bottom: 12px;
+        width: calc(100% - 20px);
+        max-width: 440px;
+        padding: 6px 8px;
+        gap: 4px;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      }
+
+      .ios-dock button {
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 8px 4px;
+        border-radius: 22px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .dock-icon {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 460px; padding: 20px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    /* Janelinha retangular horizontal arredondada para confirmação de remoção */
+    .confirm-bar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+    .confirm-bar-backdrop.open { display: flex; }
+    .confirm-bar {
+      width: 100%;
+      max-width: 460px;
+      padding: 14px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .confirm-bar p {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+    .confirm-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .small-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .status-msg { font-size: 0.8rem; margin-top: 8px; color: #b91c1c; }
+    .status-msg.ok { color: #047857; }
+  </style>
+</head>
+<body>
+  <!-- Estrutura principal do aplicativo Agenda & Fluxo -->
+  <div class="app-shell">
+    <header class="top-bar glass-card">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16" />
+            <path d="M4 12h11" />
+            <path d="M4 17h7" />
+          </svg>
+        </span>
+        <div>
+          <h1>Agenda &amp; Fluxo</h1>
+          <p id="sessionInfo">Modo local pronto (faça login para salvar na nuvem)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="openAuthBtn">Conta / Login</button>
+        <button type="button" id="openAiImportBtn" class="btn-primary">Texto em Lote</button>
+      </div>
+    </header>
+
+    <!-- Tela inicial: Retrospectiva + Calendário Anual + Formulários -->
+    <div id="homeView">
+      <section id="sec-retro">
+        <div class="section-title">
+          <h2>Retrospectiva</h2>
+          <span>Arraste para o lado →</span>
+        </div>
+        <div class="carousel-track" id="retroTrack"></div>
+      </section>
+
+      <section id="sec-calendar" class="year-panel glass-card">
+        <div class="year-controls">
+          <div>
+            <h2 class="font-bold text-base">Calendário Anual</h2>
+            <p class="small-note" id="selectedDayLabel">Toque em um dia para abrir a agenda</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="prevYearBtn">‹</button>
+            <strong id="yearDisplay">2026</strong>
+            <button type="button" id="nextYearBtn">›</button>
+          </div>
+        </div>
+
+        <div class="months-grid" id="monthsGrid"></div>
+
+        <div class="weekdays">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div class="days-grid" id="daysGrid"></div>
+      </section>
+
+      <section id="sec-forms" class="grid-2">
+        <form class="form-card glass-card" id="clientForm">
+          <h3>Novo Atendimento (Cliente)</h3>
+          <div class="field-group">
+            <input type="date" id="clientDate" required />
+            <input type="text" id="clientName" placeholder="Nome da cliente" required />
+            <input type="text" id="clientService" placeholder="Procedimento (opcional)" />
+            <input type="number" step="0.01" min="0" id="clientValue" placeholder="Valor pago (R$)" required />
+            <button type="submit" class="btn-primary">Adicionar Cliente</button>
+          </div>
+        </form>
+
+        <form class="form-card glass-card" id="expenseForm">
+          <h3>Nova Despesa</h3>
+          <div class="field-group">
+            <input type="date" id="expenseDate" required />
+            <input type="text" id="expenseDesc" placeholder="Descrição da despesa" required />
+            <input type="number" step="0.01" min="0" id="expenseValue" placeholder="Valor da despesa (R$)" required />
+            <button type="submit">Adicionar Despesa</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Tela separada da Planilha / Lançamentos (só aparece ao tocar em "Planilha" na dock) -->
+    <div id="tableView" class="view-hidden">
+      <section id="sec-table" class="table-card glass-card">
+        <div class="section-title mt-0">
+          <h2>Lançamentos</h2>
+          <span id="recordsCount">0 registros</span>
+        </div>
+
+        <div class="filters-row">
+          <select id="filterMode">
+            <option value="all">Tudo (geral)</option>
+            <option value="year">Filtrar por Ano</option>
+            <option value="month">Filtrar por Mês do Ano</option>
+            <option value="day">Filtrar por Dia exato</option>
+          </select>
+          <input type="text" id="searchName" placeholder="Buscar cliente ou descrição..." />
+          <button type="button" id="clearFiltersBtn">Limpar filtro</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Cliente / Descrição</th>
+                <th>Valor</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Janela vertical arredondada ao tocar em um dia -->
+  <div class="day-sheet-backdrop" id="daySheetBackdrop">
+    <div class="day-sheet" role="dialog" aria-modal="true">
+      <div>
+        <div class="day-sheet-top">
+          <div>
+            <span class="retro-tag">Agenda do Dia</span>
+            <h3 id="daySheetTitle" class="font-bold text-lg mt-1.5">—</h3>
+          </div>
+          <button type="button" id="closeDaySheetBtn">✕</button>
+        </div>
+        <p class="small-note" id="daySheetSummary">—</p>
+        <div id="daySheetList" class="mt-3"></div>
+      </div>
+      <button type="button" class="btn-primary" id="jumpToClientFormBtn">Agendar / Lançar neste dia</button>
+    </div>
+  </div>
+
+  <!-- Janelinha retangular horizontal arredondada para confirmar remoção -->
+  <div class="confirm-bar-backdrop" id="confirmDeleteBackdrop">
+    <div class="confirm-bar" role="dialog" aria-modal="true">
+      <p>Tem certeza que deseja remover?</p>
+      <div class="confirm-bar-actions">
+        <button type="button" id="cancelDeleteBtn">Não</button>
+        <button type="button" class="btn-danger-solid" id="confirmDeleteBtn">Sim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de navegação inferior fixa -->
+  <nav class="ios-dock" aria-label="Navegação rápida">
+    <button type="button" class="active" data-target="sec-retro">
+      <span class="dock-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12l9-9 9 9" />
+          <path d="M5 10v10h14V10" />
+        </svg>
+      </span>
+      <span>Resumo</span>
+    </button>
+    <button type="button" data-target="sec-calendar">
+      <span class="dock-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      </span>
+      <span>Calendário</span>
+    </button>
+    <button type="button" data-target="sec-forms">
+      <span class="dock-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v8M8 12h8" />
+        </svg>
+      </span>
+      <span>Lançar</span>
+    </button>
+    <button type="button" data-target="sec-table">
+      <span class="dock-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </span>
+      <span>Planilha</span>
+    </button>
+  </nav>
+
+  <!-- Modal de login e cadastro na nuvem -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box glass-card">
+      <h3 class="font-bold text-base">Conta na Nuvem</h3>
+      <p class="small-note">Digite seu e-mail e crie uma senha exclusiva só para este aplicativo (mínimo 6 caracteres).</p>
+      <div class="field-group mt-3">
+        <input type="email" id="authEmail" placeholder="Seu e-mail" />
+        <input type="password" id="authPass" placeholder="Senha do app (mín. 6 dígitos)" />
+      </div>
+      <p class="status-msg" id="authStatusMsg"></p>
+      <div class="modal-actions">
+        <button type="button" id="logoutBtn" class="btn-danger hidden">Sair da conta</button>
+        <button type="button" id="closeAuthBtn">Fechar</button>
+        <button type="button" id="registerAuthBtn">Criar Conta</button>
+        <button type="button" id="loginAuthBtn" class="btn-primary">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de importação em lote via texto -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal-box glass-card">
+      <h3 class="font-bold text-base">Importar Texto em Lote</h3>
+      <p class="small-note">Cole linhas no formato <code>DD/MM/AAAA | Nome | Valor</code>. Todas entram automaticamente no calendário e na sua conta.</p>
+      <div class="field-group mt-3">
+        <textarea id="bulkTextInput" rows="6" placeholder="13/11/2026 | Dandinha | 165.00&#10;14/11/2026 | Dona Eliete | 55.00"></textarea>
+      </div>
+      <p class="status-msg" id="bulkStatusMsg"></p>
+      <div class="modal-actions">
+        <button type="button" id="closeAiBtn">Fechar</button>
+        <button type="button" id="applyBulkBtn" class="btn-primary">Jogar no Calendário</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica principal da interface, abas, calendário, retrospectiva e importação em lote -->
+  <script>
+    (function initAgendaApp() {
+      const STORAGE_KEY = "agenda_raquel_nails_local_v1";
+      const MONTHS_PT = [
+        "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+        "Jul", "Ago", "Set", "Out", "Nov", "Dez"
+      ];
+
+      const today = new Date();
+      let pendingDeleteId = null;
+
+      function toISO(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseBRToISO(raw) {
+        const clean = String(raw || "").trim().replaceAll(".", "/").replaceAll("-", "/");
+        const parts = clean.split("/");
+        if (parts.length !== 3) return null;
+        let [dd, mm, yyyy] = parts.map((p) => p.trim());
+        if (yyyy.length === 2) yyyy = `20${yyyy}`;
+        const dNum = Number(dd);
+        const mNum = Number(mm);
+        const yNum = Number(yyyy);
+        if (!dNum || !mNum || !yNum || mNum < 1 || mNum > 12 || dNum < 1 || dNum > 31) return null;
+        const testDate = new Date(yNum, mNum - 1, dNum);
+        if (
+          testDate.getFullYear() !== yNum ||
+          testDate.getMonth() !== mNum - 1 ||
+          testDate.getDate() !== dNum
+        ) {
+          return null;
+        }
+        return `${yNum}-${String(mNum).padStart(2, "0")}-${String(dNum).padStart(2, "0")}`;
+      }
+
+      function formatBRL(num) {
+        return Number(num || 0).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+      }
+
+      function formatDateBR(iso) {
+        if (!iso || !iso.includes("-")) return iso || "";
+        const [y, m, d] = iso.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      function makeId() {
+        try {
+          if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            return window.crypto.randomUUID();
+          }
+        } catch (err) {
+          // Fallback abaixo
+        }
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function clampSelectedDayToMonth(year, monthIndex, preferredDay) {
+        const maxDays = new Date(year, monthIndex + 1, 0).getDate();
+        const dayNum = Math.min(Math.max(Number(preferredDay) || 1, 1), maxDays);
+        return `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+      }
+
+      function syncDateInputsToSelectedDay() {
+        const clientDateEl = document.getElementById("clientDate");
+        const expenseDateEl = document.getElementById("expenseDate");
+        if (clientDateEl) clientDateEl.value = state.selectedDay;
+        if (expenseDateEl) expenseDateEl.value = state.selectedDay;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      // Alterna entre a tela inicial e a tela separada da Planilha
+      function showView(targetId) {
+        const homeView = document.getElementById("homeView");
+        const tableView = document.getElementById("tableView");
+
+        if (targetId === "sec-table") {
+          homeView.classList.add("view-hidden");
+          tableView.classList.remove("view-hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          tableView.classList.add("view-hidden");
+          homeView.classList.remove("view-hidden");
+          const target = document.getElementById(targetId);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      window.__agendaState = {
+        records: [],
+        selectedYear: today.getFullYear(),
+        selectedMonth: today.getMonth(),
+        selectedDay: toISO(today),
+        currentUser: null,
+        cloudSaveFn: null
+      };
+      const state = window.__agendaState;
+
+      function loadLocalRecords() {
+        try {
+          const saved = window.localStorage.getItem(STORAGE_KEY);
+          if (!saved) return [];
+          const parsed = JSON.parse(saved);
+          return Array.isArray(parsed.records) ? parsed.records : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function writeLocalRecords(records) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ records }));
+        } catch (err) {
+          // Ignora caso localStorage esteja bloqueado
+        }
+      }
+
+      async function saveRecords() {
+        writeLocalRecords(state.records);
+        if (state.currentUser && typeof state.cloudSaveFn === "function") {
+          try {
+            await state.cloudSaveFn(state.records);
+          } catch (err) {
+            // Falha na nuvem não trava o uso local
+          }
+        }
+      }
+      window.__saveAgendaRecords = saveRecords;
+
+      function calcSummary(filterFn) {
+        let gains = 0;
+        let expenses = 0;
+        for (const r of state.records) {
+          if (filterFn(r)) {
+            if (r.type === "gain") gains += Number(r.amount || 0);
+            if (r.type === "expense") expenses += Number(r.amount || 0);
+          }
+        }
+        const profit = gains - expenses;
+        const maxVal = Math.max(gains, expenses, 1);
+        return {
+          gains,
+          expenses,
+          profit,
+          gainPct: Math.min(100, Math.round((gains / maxVal) * 100)),
+          expensePct: Math.min(100, Math.round((expenses / maxVal) * 100))
+        };
+      }
+
+      function renderRetrospective() {
+        const yStr = String(state.selectedYear);
+        const mStr = `${yStr}-${String(state.selectedMonth + 1).padStart(2, "0")}`;
+        const dStr = state.selectedDay;
+
+        const cards = [
+          { tag: "Ano", period: yStr, data: calcSummary((r) => r.date.startsWith(yStr)) },
+          { tag: "Mês", period: `${MONTHS_PT[state.selectedMonth]}/${yStr}`, data: calcSummary((r) => r.date.startsWith(mStr)) },
+          { tag: "Dia", period: formatDateBR(dStr), data: calcSummary((r) => r.date === dStr) }
+        ];
+
+        document.getElementById("retroTrack").innerHTML = cards.map((c) => `
+          <article class="retro-card glass-card">
+            <div class="retro-header">
+              <span class="retro-tag">${c.tag}</span>
+              <span class="retro-period">${c.period}</span>
+            </div>
+            <div class="bar-block">
+              <div class="bar-label"><span>Ganhos</span><strong>${formatBRL(c.data.gains)}</strong></div>
+              <div class="bar-track"><div class="bar-fill bar-gain" style="width:${c.data.gainPct}%"></div></div>
+            </div>
+            <div class="bar-block">
+              <div class="bar-label"><span>Despesas</span><strong>${formatBRL(c.data.expenses)}</strong></div>
+              <div class="bar-track"><div class="bar-fill bar-expense" style="width:${c.data.expensePct}%"></div></div>
+            </div>
+            <div class="profit-box">
+              <span>Lucro líquido</span>
+              <strong>${formatBRL(c.data.profit)}</strong>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function openDaySheet(isoDate) {
+        const dayItems = state.records.filter((r) => r.date === isoDate);
+        const summary = calcSummary((r) => r.date === isoDate);
+
+        document.getElementById("daySheetTitle").textContent = formatDateBR(isoDate);
+        document.getElementById("daySheetSummary").textContent =
+          `Ganhos: ${formatBRL(summary.gains)} • Despesas: ${formatBRL(summary.expenses)} • Lucro: ${formatBRL(summary.profit)}`;
+
+        const listEl = document.getElementById("daySheetList");
+        if (dayItems.length === 0) {
+          listEl.innerHTML = `<p class="small-note">Nenhum atendimento ou despesa registrada neste dia ainda.</p>`;
+        } else {
+          listEl.innerHTML = dayItems.map((item) => `
+            <div class="agenda-item">
+              <div>
+                <strong>${escapeHtml(item.title)}</strong>
+                <div class="small-note mt-0.5">${item.type === "gain" ? "Cliente" : "Despesa"}${item.extra ? ` • ${escapeHtml(item.extra)}` : ""}</div>
+              </div>
+              <strong>${formatBRL(item.amount)}</strong>
+            </div>
+          `).join("");
+        }
+
+        document.getElementById("daySheetBackdrop").classList.add("open");
+      }
+
+      function renderCalendar() {
+        document.getElementById("yearDisplay").textContent = state.selectedYear;
+        document.getElementById("selectedDayLabel").textContent =
+          `Dia selecionado: ${formatDateBR(state.selectedDay)} (toque para ver a janelinha)`;
+
+        const monthsGrid = document.getElementById("monthsGrid");
+        monthsGrid.innerHTML = MONTHS_PT.map((mName, idx) => `
+          <button type="button" class="month-btn ${idx === state.selectedMonth ? "active" : ""}" data-month="${idx}">${mName}</button>
+        `).join("");
+
+        monthsGrid.querySelectorAll(".month-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const currentDayPart = state.selectedDay ? state.selectedDay.split("-")[2] : "1";
+            state.selectedMonth = Number(btn.dataset.month);
+            state.selectedDay = clampSelectedDayToMonth(state.selectedYear, state.selectedMonth, currentDayPart);
+            syncDateInputsToSelectedDay();
+            renderAll();
+          });
+        });
+
+        const firstDayOfMonth = new Date(state.selectedYear, state.selectedMonth, 1);
+        const startWeekday = firstDayOfMonth.getDay();
+        const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+        const datesWithData = new Set(state.records.map((r) => r.date));
+
+        let cellsHtml = "";
+        for (let i = 0; i < startWeekday; i++) {
+          cellsHtml += `<div class="day-cell empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const mm = String(state.selectedMonth + 1).padStart(2, "0");
+          const dd = String(d).padStart(2, "0");
+          const iso = `${state.selectedYear}-${mm}-${dd}`;
+          const isSelected = iso === state.selectedDay;
+          const hasData = datesWithData.has(iso);
+
+          cellsHtml += `
+            <button type="button" class="day-cell ${isSelected ? "selected" : ""} ${hasData ? "has-data" : ""}" data-iso="${iso}">${d}</button>
+          `;
+        }
+
+        const daysGrid = document.getElementById("daysGrid");
+        daysGrid.innerHTML = cellsHtml;
+
+        daysGrid.querySelectorAll(".day-cell[data-iso]").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            state.selectedDay = cell.dataset.iso;
+            syncDateInputsToSelectedDay();
+            renderAll();
+            openDaySheet(state.selectedDay);
+          });
+        });
+      }
+
+      function renderTable() {
+        const mode = document.getElementById("filterMode").value;
+        const query = document.getElementById("searchName").value.trim().toLowerCase();
+        const yStr = String(state.selectedYear);
+        const mStr = `${yStr}-${String(state.selectedMonth + 1).padStart(2, "0")}`;
+        const dStr = state.selectedDay;
+
+        const filtered = state.records
+          .filter((r) => {
+            if (mode === "year" && !r.date.startsWith(yStr)) return false;
+            if (mode === "month" && !r.date.startsWith(mStr)) return false;
+            if (mode === "day" && r.date !== dStr) return false;
+            if (query && !`${r.title} ${r.extra || ""}`.toLowerCase().includes(query)) return false;
+            return true;
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        document.getElementById("recordsCount").textContent =
+          `${filtered.length} ${filtered.length === 1 ? "registro" : "registros"}`;
+
+        const tbody = document.getElementById("recordsBody");
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-slate-500">Nenhum lançamento encontrado.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((r) => `
+          <tr>
+            <td>${formatDateBR(r.date)}</td>
+            <td><span class="${r.type === "gain" ? "badge-gain" : "badge-expense"}">${r.type === "gain" ? "Cliente" : "Despesa"}</span></td>
+            <td>${escapeHtml(r.title)}${r.extra ? ` <span class="text-slate-500">(${escapeHtml(r.extra)})</span>` : ""}</td>
+            <td><strong>${formatBRL(r.amount)}</strong></td>
+            <td><button type="button" class="btn-danger" data-id="${r.id}">Remover</button></td>
+          </tr>
+        `).join("");
+
+        // Abre a janelinha de confirmação em vez de remover direto
+        tbody.querySelectorAll("button[data-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pendingDeleteId = btn.dataset.id;
+            document.getElementById("confirmDeleteBackdrop").classList.add("open");
+          });
+        });
+      }
+
+      // Eventos da janelinha de confirmação de remoção
+      const confirmDeleteBackdrop = document.getElementById("confirmDeleteBackdrop");
+      document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+        pendingDeleteId = null;
+        confirmDeleteBackdrop.classList.remove("open");
+      });
+      document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+        if (!pendingDeleteId) {
+          confirmDeleteBackdrop.classList.remove("open");
+          return;
+        }
+        state.records = state.records.filter((item) => item.id !== pendingDeleteId);
+        pendingDeleteId = null;
+        confirmDeleteBackdrop.classList.remove("open");
+        await saveRecords();
+        renderAll();
+      });
+
+      function renderAll() {
+        renderRetrospective();
+        renderCalendar();
+        renderTable();
+      }
+      window.__renderAgendaAll = renderAll;
+
+      const clientDateInput = document.getElementById("clientDate");
+      const expenseDateInput = document.getElementById("expenseDate");
+      syncDateInputsToSelectedDay();
+
+      function syncSelectedDateFromPicker(isoValue) {
+        if (!isoValue || !/^\d{4}-\d{2}-\d{2}$/.test(isoValue)) return;
+        const [y, m] = isoValue.split("-");
+        state.selectedYear = Number(y);
+        state.selectedMonth = Number(m) - 1;
+        state.selectedDay = isoValue;
+        syncDateInputsToSelectedDay();
+        renderAll();
+      }
+
+      clientDateInput.addEventListener("change", () => syncSelectedDateFromPicker(clientDateInput.value));
+      expenseDateInput.addEventListener("change", () => syncSelectedDateFromPicker(expenseDateInput.value));
+
+      document.getElementById("closeDaySheetBtn").addEventListener("click", () => {
+        document.getElementById("daySheetBackdrop").classList.remove("open");
+      });
+
+      document.getElementById("jumpToClientFormBtn").addEventListener("click", () => {
+        document.getElementById("daySheetBackdrop").classList.remove("open");
+        showView("sec-forms");
+        document.querySelectorAll(".ios-dock button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.target === "sec-forms");
+        });
+        document.getElementById("clientName").focus();
+      });
+
+      document.getElementById("clientForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const isoDate = clientDateInput.value;
+        const name = document.getElementById("clientName").value.trim();
+        const service = document.getElementById("clientService").value.trim();
+        const amount = parseFloat(document.getElementById("clientValue").value);
+        if (!isoDate || !name || isNaN(amount)) return;
+
+        state.records.push({
+          id: makeId(),
+          type: "gain",
+          date: isoDate,
+          title: name,
+          extra: service,
+          amount
+        });
+        await saveRecords();
+        document.getElementById("clientName").value = "";
+        document.getElementById("clientService").value = "";
+        document.getElementById("clientValue").value = "";
+        renderAll();
+      });
+
+      document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const isoDate = expenseDateInput.value;
+        const desc = document.getElementById("expenseDesc").value.trim();
+        const amount = parseFloat(document.getElementById("expenseValue").value);
+        if (!isoDate || !desc || isNaN(amount)) return;
+
+        state.records.push({
+          id: makeId(),
+          type: "expense",
+          date: isoDate,
+          title: desc,
+          extra: "",
+          amount
+        });
+        await saveRecords();
+        document.getElementById("expenseDesc").value = "";
+        document.getElementById("expenseValue").value = "";
+        renderAll();
+      });
+
+      document.getElementById("prevYearBtn").addEventListener("click", () => {
+        const currentDayPart = state.selectedDay ? state.selectedDay.split("-")[2] : "1";
+        state.selectedYear -= 1;
+        state.selectedDay = clampSelectedDayToMonth(state.selectedYear, state.selectedMonth, currentDayPart);
+        syncDateInputsToSelectedDay();
+        renderAll();
+      });
+      document.getElementById("nextYearBtn").addEventListener("click", () => {
+        const currentDayPart = state.selectedDay ? state.selectedDay.split("-")[2] : "1";
+        state.selectedYear += 1;
+        state.selectedDay = clampSelectedDayToMonth(state.selectedYear, state.selectedMonth, currentDayPart);
+        syncDateInputsToSelectedDay();
+        renderAll();
+      });
+
+      document.getElementById("filterMode").addEventListener("change", renderTable);
+      document.getElementById("searchName").addEventListener("input", renderTable);
+      document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+        document.getElementById("filterMode").value = "all";
+        document.getElementById("searchName").value = "";
+        renderTable();
+      });
+
+      document.querySelectorAll(".ios-dock button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".ios-dock button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          showView(btn.dataset.target);
+        });
+      });
+
+      const aiModal = document.getElementById("aiModal");
+      const bulkStatusMsg = document.getElementById("bulkStatusMsg");
+      document.getElementById("openAiImportBtn").addEventListener("click", () => {
+        bulkStatusMsg.textContent = "";
+        bulkStatusMsg.className = "status-msg";
+        aiModal.classList.add("open");
+      });
+      document.getElementById("closeAiBtn").addEventListener("click", () => aiModal.classList.remove("open"));
+      document.getElementById("applyBulkBtn").addEventListener("click", async () => {
+        const lines = document.getElementById("bulkTextInput").value.split("\n");
+        let added = 0;
+        let lastIso = null;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const parts = line.split("|").map((p) => p.trim());
+          if (parts.length >= 3) {
+            const [dateRaw, name, valRaw] = parts;
+            const iso = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : parseBRToISO(dateRaw);
+            const amount = parseFloat(valRaw.replace("R$", "").replace(",", ".").trim());
+            if (iso && name && !isNaN(amount)) {
+              state.records.push({
+                id: makeId(),
+                type: "gain",
+                date: iso,
+                title: name,
+                extra: "Lote",
+                amount
+              });
+              lastIso = iso;
+              added++;
+            }
+          }
+        }
+        if (added > 0) {
+          await saveRecords();
+          if (lastIso) {
+            const [y, m] = lastIso.split("-");
+            state.selectedYear = Number(y);
+            state.selectedMonth = Number(m) - 1;
+            state.selectedDay = lastIso;
+            syncDateInputsToSelectedDay();
+          }
+          document.getElementById("bulkTextInput").value = "";
+          renderAll();
+          bulkStatusMsg.className = "status-msg ok";
+          bulkStatusMsg.textContent = `${added} lançamento(s) adicionados ao calendário!`;
+          setTimeout(() => aiModal.classList.remove("open"), 700);
+        } else {
+          bulkStatusMsg.className = "status-msg";
+          bulkStatusMsg.textContent = "Nenhuma linha válida encontrada. Use DD/MM/AAAA | Nome | Valor.";
+        }
+      });
+
+      state.records = loadLocalRecords();
+      renderAll();
+    })();
+  </script>
+
+  <!-- Integração Firebase Auth e Firestore para sincronização na nuvem -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyC0Hk2-1AjXegP5DO4J_Dgp3su3HhsE7nY",
+        authDomain: "agenda-raquel-nails.firebaseapp.com",
+        projectId: "agenda-raquel-nails",
+        storageBucket: "agenda-raquel-nails.firebasestorage.app",
+        messagingSenderId: "911189002516",
+        appId: "1:911189002516:web:22a4879f1c40a92d9c9a01",
+        measurementId: "G-F86XZ62YMG"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const state = window.__agendaState;
+
+      let unsubscribeCloud = null;
+
+      state.cloudSaveFn = async (records) => {
+        if (!state.currentUser) return;
+        const ref = doc(db, "users", state.currentUser.uid, "data", "agenda");
+        await setDoc(ref, {
+          records,
+          updatedAt: new Date().toISOString()
+        });
+      };
+
+      function updateSessionBanner() {
+        const info = document.getElementById("sessionInfo");
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (state.currentUser) {
+          info.textContent = `Nuvem sincronizada: ${state.currentUser.email}`;
+          logoutBtn.classList.remove("hidden");
+        } else {
+          info.textContent = "Modo local (faça login para salvar na nuvem)";
+          logoutBtn.classList.add("hidden");
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (unsubscribeCloud) {
+          unsubscribeCloud();
+          unsubscribeCloud = null;
+        }
+        state.currentUser = user || null;
+        updateSessionBanner();
+
+        if (user) {
+          const ref = doc(db, "users", user.uid, "data", "agenda");
+          unsubscribeCloud = onSnapshot(
+            ref,
+            async (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                state.records = Array.isArray(data.records) ? data.records : [];
+                try {
+                  window.localStorage.setItem("agenda_raquel_nails_local_v1", JSON.stringify({ records: state.records }));
+                } catch (err) {
+                  // Ignora caso localStorage esteja bloqueado
+                }
+                if (typeof window.__renderAgendaAll === "function") {
+                  window.__renderAgendaAll();
+                }
+              } else {
+                await state.cloudSaveFn(state.records);
+                if (typeof window.__renderAgendaAll === "function") {
+                  window.__renderAgendaAll();
+                }
+              }
+            },
+            (err) => {
+              document.getElementById("sessionInfo").textContent =
+                `Erro na nuvem (${err.code}).`;
+            }
+          );
+        }
+      });
+
+      const authModal = document.getElementById("authModal");
+      const authStatusMsg = document.getElementById("authStatusMsg");
+
+      document.getElementById("openAuthBtn").addEventListener("click", () => {
+        authStatusMsg.textContent = "";
+        authModal.classList.add("open");
+      });
+
+      document.getElementById("closeAuthBtn").addEventListener("click", () => {
+        authModal.classList.remove("open");
+      });
+
+      document.getElementById("registerAuthBtn").addEventListener("click", async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPass").value.trim();
+        authStatusMsg.className = "status-msg";
+        if (!email || pass.length < 6) {
+          authStatusMsg.textContent = "Informe um e-mail válido e uma senha com pelo menos 6 caracteres.";
+          return;
+        }
+        try {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          authStatusMsg.className = "status-msg ok";
+          authStatusMsg.textContent = "Conta criada e conectada na nuvem!";
+          setTimeout(() => authModal.classList.remove("open"), 700);
+        } catch (err) {
+          authStatusMsg.textContent = `Não foi possível criar conta (${err.code}).`;
+        }
+      });
+
+      document.getElementById("loginAuthBtn").addEventListener("click", async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPass").value.trim();
+        authStatusMsg.className = "status-msg";
+        if (!email || !pass) {
+          authStatusMsg.textContent = "Preencha e-mail e senha.";
+          return;
+        }
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+          authStatusMsg.className = "status-msg ok";
+          authStatusMsg.textContent = "Login realizado com sucesso!";
+          setTimeout(() => authModal.classList.remove("open"), 600);
+        } catch (err) {
+          authStatusMsg.textContent = `Erro ao entrar (${err.code}).`;
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        try {
+          await signOut(auth);
+        } catch (err) {
+          // Ignora erro ao sair
+        }
+        // Limpa os dados da tela e da memória local ao sair (sem apagar nada da nuvem no Firebase)
+        state.records = [];
+        try {
+          window.localStorage.removeItem("agenda_raquel_nails_local_v1");
+        } catch (err) {
+          // Ignora caso localStorage esteja bloqueado
+        }
+        if (typeof window.__renderAgendaAll === "function") {
+          window.__renderAgendaAll();
+        }
+        authModal.classList.remove("open");
+      });
+    } catch (err) {
+      // Caso o módulo Firebase não carregue offline, o app continua local
+    }
+  </script>
+
+  <!-- Registra o Service Worker para funcionamento offline -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
